@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Get started — InkFlow</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="auth-page">
+        <div class="auth-card">
+            <div class="auth-logo">InkFlow</div>
+            <p class="auth-tagline">Join a community of curious readers and writers.</p>
+
+            <div id="auth-error" class="hidden" style="
+                background:#fff5f5;color:#c53030;
+                border:1px solid #fed7d7;
+                border-radius:8px;padding:12px 14px;
+                font-size:0.875rem;margin-bottom:16px;">
+            </div>
+
+            <form id="auth-form" novalidate>
+                <div class="form-group">
+                    <label class="form-label" for="name">Full name</label>
+                    <input class="form-input" type="text" id="name"
+                        placeholder="Your name" required autocomplete="name">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="email">Email</label>
+                    <input class="form-input" type="email" id="email"
+                        placeholder="you@example.com" required autocomplete="email">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="password">
+                        Password
+                        <span style="color:var(--text-muted);font-weight:400;text-transform:none">(min 6 chars)</span>
+                    </label>
+                    <input class="form-input" type="password" id="password"
+                        placeholder="••••••••" required autocomplete="new-password" minlength="6">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="bio">
+                        Bio
+                        <span style="color:var(--text-muted);font-weight:400;text-transform:none">(optional)</span>
+                    </label>
+                    <input class="form-input" type="text" id="bio"
+                        placeholder="A sentence about yourself" maxlength="280">
+                </div>
+                <button class="btn-primary" type="submit" id="auth-btn">Create account</button>
+            </form>
+
+            <p class="auth-switch">
+                Already have an account? <a href="login.html">Sign in</a>
+            </p>
+        </div>
+    </div>
+
+    <script type="module">
+        import { api, saveAuth, isLoggedIn } from './js/api.js';
+
+        if (isLoggedIn()) window.location.href = 'index.html';
+
+        const form     = document.getElementById('auth-form');
+        const btn      = document.getElementById('auth-btn');
+        const errorBox = document.getElementById('auth-error');
+
+        function showError(msg) {
+            errorBox.textContent = msg;
+            errorBox.classList.remove('hidden');
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            errorBox.classList.add('hidden');
+            btn.disabled = true;
+            btn.textContent = 'Creating account…';
+
+            try {
+                const name     = document.getElementById('name').value.trim();
+                const email    = document.getElementById('email').value.trim();
+                const password = document.getElementById('password').value;
+                const bio      = document.getElementById('bio').value.trim();
+
+                if (!name)             throw new Error('Please enter your name.');
+                if (!email)            throw new Error('Please enter your email.');
+                if (password.length<6) throw new Error('Password must be at least 6 characters.');
+
+                const data = await api.register(name, email, password, bio);
+                saveAuth(data.token, data.user);
+                window.location.href = 'index.html';
+
+            } catch (err) {
+                showError(err.message || 'Registration failed. Please try again.');
+                btn.disabled = false;
+                btn.textContent = 'Create account';
+            }
+        });
+    </script>
+</body>
+</html>

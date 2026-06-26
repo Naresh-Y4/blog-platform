@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign in — InkFlow</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="auth-page">
+        <div class="auth-card">
+            <div class="auth-logo">InkFlow</div>
+            <p class="auth-tagline">Welcome back. Sign in to continue.</p>
+
+            <div id="auth-error" class="hidden" style="
+                background:#fff5f5;color:#c53030;
+                border:1px solid #fed7d7;
+                border-radius:8px;padding:12px 14px;
+                font-size:0.875rem;margin-bottom:16px;">
+            </div>
+
+            <form id="auth-form" novalidate>
+                <div class="form-group">
+                    <label class="form-label" for="email">Email</label>
+                    <input class="form-input" type="email" id="email"
+                        placeholder="you@example.com" required autocomplete="email">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="password">Password</label>
+                    <input class="form-input" type="password" id="password"
+                        placeholder="••••••••" required autocomplete="current-password">
+                </div>
+                <button class="btn-primary" type="submit" id="auth-btn">Sign in</button>
+            </form>
+
+            <p class="auth-switch">
+                Don't have an account? <a href="register.html">Get started</a>
+            </p>
+        </div>
+    </div>
+
+    <script type="module">
+        import { api, saveAuth, isLoggedIn } from './js/api.js';
+
+        if (isLoggedIn()) window.location.href = 'index.html';
+
+        const form     = document.getElementById('auth-form');
+        const btn      = document.getElementById('auth-btn');
+        const errorBox = document.getElementById('auth-error');
+
+        function showError(msg) {
+            errorBox.textContent = msg;
+            errorBox.classList.remove('hidden');
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            errorBox.classList.add('hidden');
+            btn.disabled = true;
+            btn.textContent = 'Signing in…';
+
+            try {
+                const email    = document.getElementById('email').value.trim();
+                const password = document.getElementById('password').value;
+
+                if (!email)    throw new Error('Please enter your email.');
+                if (!password) throw new Error('Please enter your password.');
+
+                const data = await api.login(email, password);
+                saveAuth(data.token, data.user);
+                window.location.href = 'index.html';
+
+            } catch (err) {
+                showError(err.message || 'Invalid email or password.');
+                btn.disabled = false;
+                btn.textContent = 'Sign in';
+            }
+        });
+    </script>
+</body>
+</html>
