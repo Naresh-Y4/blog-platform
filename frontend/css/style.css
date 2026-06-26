@@ -1,10 +1,7 @@
-/* ============================================================
-   BLOG PLATFORM — Medium × Threads inspired design
-   ============================================================ */
+
 
 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600&display=swap');
 
-/* ─── CSS Variables ─────────────────────────────────────────── */
 :root {
     --bg: #fafaf8;
     --surface: #ffffff;
@@ -27,7 +24,6 @@
     --nav-height: 60px;
 }
 
-/* ─── Reset & Base ──────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
 
@@ -44,7 +40,6 @@ img { max-width: 100%; display: block; }
 button { cursor: pointer; border: none; background: none; font-family: inherit; }
 input, textarea { font-family: inherit; }
 
-/* ─── NAVBAR ────────────────────────────────────────────────── */
 .navbar {
     position: sticky; top: 0; z-index: 100;
     height: var(--nav-height);
