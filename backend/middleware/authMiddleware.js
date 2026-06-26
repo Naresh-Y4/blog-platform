@@ -1,10 +1,6 @@
 const jwt = require('jsonwebtoken');
 require('dotenv').config();
 
-// This middleware runs before any protected route handler.
-// It reads the Authorization header, verifies the JWT, and
-// attaches the decoded user info to req.user so route handlers
-// know who is making the request.
 
 const authMiddleware = (req, res, next) => {
     // Expected header format: "Authorization: Bearer <token>"
